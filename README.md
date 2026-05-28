@@ -9,7 +9,7 @@
 
 A publishable Pi package containing the `prompt-translate` extension.
 
-It translates Chinese prompts into English before sending them to the model, provides an `Alt+T` shortcut for manual editor translation, and an `Alt+Shift+T` shortcut to toggle auto-translation on or off.
+It translates Chinese prompts into English before sending them to the model, supports manual editor translation with a slash command, and lets you toggle auto-translation on or off with commands.
 
 ## What this package is
 
@@ -65,14 +65,14 @@ If `provider` and `model` are omitted, the extension uses the current Pi session
 
 - Auto mode: when `autoTranslate` is `true`, Chinese input is translated before sending.
 - Preview mode: when `previewBeforeSend` is `true`, the translated text is placed back into the editor; press Enter again to send it.
-- Manual mode: press `Alt+T` to translate the current editor text.
-- Quick toggle: press `Alt+Shift+T` to enable or disable automatic translation.
-- Commands: run `/prompt-toggle`, `/prompt-on`, `/prompt-off`, or `/prompt-status` inside Pi.
+- Manual mode: run `/prompt-translate` to translate the current editor text.
+- Control mode: run `/prompt-on` or `/prompt-off` to control automatic translation explicitly.
+- Commands: run `/prompt-translate`, `/prompt-on`, `/prompt-off`, or `/prompt-status` inside Pi.
 
 ## Behavior notes
 
 - Automatic triggering currently checks for **Chinese** characters only.
-- `Alt+Shift+T` persists the `autoTranslate` setting by updating `~/.pi/agent/settings.json`.
+- `/prompt-on` and `/prompt-off` persist the `autoTranslate` setting by updating `~/.pi/agent/settings.json`.
 - Long source text is normalized and truncated to the extension's internal limit before translation.
 - The translation cache is stored locally at `~/.pi/agent/prompt-translate-cache.json`.
 

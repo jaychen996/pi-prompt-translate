@@ -2,7 +2,7 @@
  * @file prompt-translate.ts
  * @author pi
  * @brief Pi extension that translates Chinese input to English.
- *        Manual translation via Alt+T shortcut with persistent cache.
+ *        Translation is controlled with slash commands and persistent cache.
  * @date 2026-05-28
  */
 
@@ -15,7 +15,6 @@ import type {
 	ExtensionContext,
 } from "@earendil-works/pi-coding-agent";
 import { complete, type Model, type UserMessage } from "@earendil-works/pi-ai";
-import { Key } from "@earendil-works/pi-tui";
 
 const WIDGET_ID = "prompt-translate";
 const CACHE_LIMIT = 200;
@@ -94,13 +93,6 @@ function getTargetLanguage(settings = readTranslationSettings()): string {
 
 function setAutoTranslate(enabled: boolean): TranslationSettings {
 	const next = { ...readTranslationSettings(), autoTranslate: enabled };
-	writeTranslationSettings(next);
-	return next;
-}
-
-function toggleAutoTranslate(): TranslationSettings {
-	const current = readTranslationSettings();
-	const next = { ...current, autoTranslate: !current.autoTranslate };
 	writeTranslationSettings(next);
 	return next;
 }
@@ -275,11 +267,11 @@ export default function (pi: ExtensionAPI): void {
 		}
 	});
 
-	// ---- Shortcut: Alt+T manual translation ----
+	// ---- Commands ----
 
-	pi.registerShortcut(Key.alt("t"), {
-		description: "Translate editor text to English",
-		handler: async (ctx) => {
+	pi.registerCommand("prompt-translate", {
+		description: "Translate current editor text to English",
+		handler: async (_args, ctx) => {
 			if (!ctx.hasUI) {
 				ctx.ui.notify("Translation requires interactive mode", "error");
 				return;
@@ -299,7 +291,7 @@ export default function (pi: ExtensionAPI): void {
 				const result = await translateText(ctx, cache, source, ctx.signal);
 				ctx.ui.setEditorText(result);
 				ctx.ui.setStatus(WIDGET_ID, ctx.ui.theme.fg("success", "Translated"));
-				ctx.ui.notify("Translated", "info");
+				ctx.ui.notify("Translated into the editor", "info");
 			} catch (error) {
 				const message = error instanceof Error ? error.message : String(error);
 				ctx.ui.setStatus(WIDGET_ID, ctx.ui.theme.fg("error", "Failed"));
@@ -307,40 +299,6 @@ export default function (pi: ExtensionAPI): void {
 			}
 		},
 	});
-
-	// ---- Shortcut: Alt+Shift+T toggle auto translation ----
-
-	pi.registerShortcut("alt+shift+t", {
-		description: "Toggle automatic Chinese translation",
-		handler: async (ctx) => {
-			const settings = toggleAutoTranslate();
-			ctx.ui.setStatus(
-				WIDGET_ID,
-				ctx.ui.theme.fg(
-					settings.autoTranslate ? "success" : "muted",
-					settings.autoTranslate ? "Auto translate: ON" : "Auto translate: OFF",
-				),
-			);
-			ctx.ui.notify(
-				`Automatic Chinese translation ${settings.autoTranslate ? "enabled" : "disabled"}`,
-				"info",
-			);
-		},
-	});
-
-	// ---- Commands ----
-
-	pi.registerCommand("prompt-toggle", {
-		description: "Toggle automatic Chinese translation",
-		handler: async (_args, ctx) => {
-			const settings = toggleAutoTranslate();
-			ctx.ui.notify(
-				`Automatic Chinese translation ${settings.autoTranslate ? "enabled" : "disabled"}`,
-				"info",
-			);
-		},
-	});
-
 	pi.registerCommand("prompt-on", {
 		description: "Enable automatic Chinese translation",
 		handler: async (_args, ctx) => {
@@ -374,7 +332,7 @@ export default function (pi: ExtensionAPI): void {
 					`Model: ${model}`,
 					`Auto translate: ${settings.autoTranslate ? "on" : "off"}`,
 					`Preview before send: ${settings.previewBeforeSend ? "on" : "off"}`,
-					"Toggle shortcut: Alt+Shift+T",
+					"Commands: /prompt-translate /prompt-on /prompt-off",
 					`Cache entries: ${cache.length}`,
 				].join("\n"),
 				"info",
