@@ -1,7 +1,7 @@
 {
   "name": "pi-prompt-translate",
-  "version": "0.1.0",
-  "description": "Pi extension that translates CJK prompts to English before sending.",
+  "version": "0.1.1",
+  "description": "Pi extension that translates Chinese prompts to English before sending."
   "keywords": [
     "pi-package",
     "pi-extension",

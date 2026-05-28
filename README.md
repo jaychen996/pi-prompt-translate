@@ -9,7 +9,7 @@
 
 A publishable Pi package containing the `prompt-translate` extension.
 
-It translates Chinese, Japanese, or Korean prompts into English before sending them to the model, and provides an `Alt+T` shortcut for manual editor translation.
+It translates Chinese prompts into English before sending them to the model, provides an `Alt+T` shortcut for manual editor translation, and an `Alt+Shift+T` shortcut to toggle auto-translation on or off.
 
 ## What this package is
 
@@ -28,7 +28,7 @@ pi install git:github.com/jaychen996/pi-prompt-translate
 Pin to a tag if desired:
 
 ```bash
-pi install git:github.com/jaychen996/pi-prompt-translate@v0.1.0
+pi install git:github.com/jaychen996/pi-prompt-translate@v0.1.1
 ```
 
 ### Option B: install from npm
@@ -63,14 +63,16 @@ If `provider` and `model` are omitted, the extension uses the current Pi session
 
 ## Usage
 
-- Auto mode: when `autoTranslate` is `true`, CJK input is translated before sending.
+- Auto mode: when `autoTranslate` is `true`, Chinese input is translated before sending.
 - Preview mode: when `previewBeforeSend` is `true`, the translated text is placed back into the editor; press Enter again to send it.
 - Manual mode: press `Alt+T` to translate the current editor text.
-- Status: run `/prompt-status` inside Pi.
+- Quick toggle: press `Alt+Shift+T` to enable or disable automatic translation.
+- Commands: run `/prompt-toggle`, `/prompt-on`, `/prompt-off`, or `/prompt-status` inside Pi.
 
 ## Behavior notes
 
-- Automatic triggering currently checks for **CJK** characters only.
+- Automatic triggering currently checks for **Chinese** characters only.
+- `Alt+Shift+T` persists the `autoTranslate` setting by updating `~/.pi/agent/settings.json`.
 - Long source text is normalized and truncated to the extension's internal limit before translation.
 - The translation cache is stored locally at `~/.pi/agent/prompt-translate-cache.json`.
 
@@ -90,8 +92,8 @@ git push -u origin main
 Optional tag:
 
 ```bash
-git tag v0.1.0
-git push origin v0.1.0
+git tag v0.1.1
+git push origin v0.1.1
 ```
 
 ### Publish to npm
