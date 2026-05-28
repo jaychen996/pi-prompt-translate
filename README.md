@@ -9,7 +9,7 @@
 
 A publishable Pi package containing the `prompt-translate` extension.
 
-It translates Chinese prompts into English before sending them to the model, supports manual editor translation with a slash command, and lets you toggle auto-translation on or off with commands.
+It translates Chinese prompts into English before sending them to the model, and lets you control auto-translation on or off with commands.
 
 ## What this package is
 
@@ -28,7 +28,7 @@ pi install git:github.com/jaychen996/pi-prompt-translate
 Pin to a tag if desired:
 
 ```bash
-pi install git:github.com/jaychen996/pi-prompt-translate@v0.1.1
+pi install git:github.com/jaychen996/pi-prompt-translate@v0.1.3
 ```
 
 ### Option B: install from npm
@@ -65,9 +65,8 @@ If `provider` and `model` are omitted, the extension uses the current Pi session
 
 - Auto mode: when `autoTranslate` is `true`, Chinese input is translated before sending.
 - Preview mode: when `previewBeforeSend` is `true`, the translated text is placed back into the editor; press Enter again to send it.
-- Manual mode: run `/prompt-translate` to translate the current editor text.
 - Control mode: run `/prompt-on` or `/prompt-off` to control automatic translation explicitly.
-- Commands: run `/prompt-translate`, `/prompt-on`, `/prompt-off`, or `/prompt-status` inside Pi.
+- Commands: run `/prompt-on`, `/prompt-off`, or `/prompt-status` inside Pi.
 
 ## Behavior notes
 
@@ -92,8 +91,8 @@ git push -u origin main
 Optional tag:
 
 ```bash
-git tag v0.1.1
-git push origin v0.1.1
+git tag v0.1.3
+git push origin v0.1.3
 ```
 
 ### Publish to npm

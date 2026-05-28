@@ -16,7 +16,6 @@ import type {
 } from "@earendil-works/pi-coding-agent";
 import { complete, type Model, type UserMessage } from "@earendil-works/pi-ai";
 
-const WIDGET_ID = "prompt-translate";
 const CACHE_LIMIT = 200;
 const MAX_SOURCE_CHARS = 1200;
 
@@ -95,6 +94,25 @@ function setAutoTranslate(enabled: boolean): TranslationSettings {
 	const next = { ...readTranslationSettings(), autoTranslate: enabled };
 	writeTranslationSettings(next);
 	return next;
+}
+
+function buildStatusMessage(
+	settings: TranslationSettings,
+	cacheSize: number,
+): string {
+	const model =
+		settings.provider && settings.model
+			? `${settings.provider}/${settings.model}`
+			: "current session model";
+	return [
+		"Source language: Chinese only",
+		`Target language: ${getTargetLanguage(settings)}`,
+		`Model: ${model}`,
+		`Auto translate: ${settings.autoTranslate ? "on" : "off"}`,
+		`Preview before send: ${settings.previewBeforeSend ? "on" : "off"}`,
+		"Commands: /prompt-on /prompt-off",
+		`Cache entries: ${cacheSize}`,
+	].join("\n");
 }
 
 // ---- Persistent cache ----
@@ -269,49 +287,25 @@ export default function (pi: ExtensionAPI): void {
 
 	// ---- Commands ----
 
-	pi.registerCommand("prompt-translate", {
-		description: "Translate current editor text to English",
-		handler: async (_args, ctx) => {
-			if (!ctx.hasUI) {
-				ctx.ui.notify("Translation requires interactive mode", "error");
-				return;
-			}
-			const source = normalizeInput(ctx.ui.getEditorText());
-			if (!source) {
-				ctx.ui.notify("Editor is empty", "warning");
-				return;
-			}
-			if (!hasChinese(source)) {
-				ctx.ui.notify("No Chinese text detected", "info");
-				return;
-			}
-
-			ctx.ui.setStatus(WIDGET_ID, ctx.ui.theme.fg("accent", "Translating…"));
-			try {
-				const result = await translateText(ctx, cache, source, ctx.signal);
-				ctx.ui.setEditorText(result);
-				ctx.ui.setStatus(WIDGET_ID, ctx.ui.theme.fg("success", "Translated"));
-				ctx.ui.notify("Translated into the editor", "info");
-			} catch (error) {
-				const message = error instanceof Error ? error.message : String(error);
-				ctx.ui.setStatus(WIDGET_ID, ctx.ui.theme.fg("error", "Failed"));
-				ctx.ui.notify(`Translation failed: ${message}`, "error");
-			}
-		},
-	});
 	pi.registerCommand("prompt-on", {
 		description: "Enable automatic Chinese translation",
 		handler: async (_args, ctx) => {
-			setAutoTranslate(true);
-			ctx.ui.notify("Automatic Chinese translation enabled", "info");
+			const settings = setAutoTranslate(true);
+			ctx.ui.notify(
+				`Automatic Chinese translation enabled\n\n${buildStatusMessage(settings, cache.length)}`,
+				"info",
+			);
 		},
 	});
 
 	pi.registerCommand("prompt-off", {
 		description: "Disable automatic Chinese translation",
 		handler: async (_args, ctx) => {
-			setAutoTranslate(false);
-			ctx.ui.notify("Automatic Chinese translation disabled", "info");
+			const settings = setAutoTranslate(false);
+			ctx.ui.notify(
+				`Automatic Chinese translation disabled\n\n${buildStatusMessage(settings, cache.length)}`,
+				"info",
+			);
 		},
 	});
 
@@ -321,22 +315,7 @@ export default function (pi: ExtensionAPI): void {
 		description: "Show translation settings",
 		handler: async (_args, ctx) => {
 			const settings = readTranslationSettings();
-			const model =
-				settings.provider && settings.model
-					? `${settings.provider}/${settings.model}`
-					: "current session model";
-			ctx.ui.notify(
-				[
-					"Source language: Chinese only",
-					`Target language: ${getTargetLanguage(settings)}`,
-					`Model: ${model}`,
-					`Auto translate: ${settings.autoTranslate ? "on" : "off"}`,
-					`Preview before send: ${settings.previewBeforeSend ? "on" : "off"}`,
-					"Commands: /prompt-translate /prompt-on /prompt-off",
-					`Cache entries: ${cache.length}`,
-				].join("\n"),
-				"info",
-			);
+			ctx.ui.notify(buildStatusMessage(settings, cache.length), "info");
 		},
 	});
 }
