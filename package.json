@@ -1,0 +1,27 @@
+{
+  "name": "pi-prompt-translate",
+  "version": "0.1.0",
+  "description": "Pi extension that translates CJK prompts to English before sending.",
+  "keywords": [
+    "pi-package",
+    "pi-extension",
+    "translation"
+  ],
+  "license": "MIT",
+  "files": [
+    "extensions",
+    "README.md",
+    "package.json"
+  ],
+  "pi": {
+    "extensions": [
+      "./extensions/prompt-translate.ts"
+    ]
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-ai": "*",
+    "@earendil-works/pi-coding-agent": "*",
+    "@earendil-works/pi-tui": "*",
+    "typebox": "*"
+  }
+}
